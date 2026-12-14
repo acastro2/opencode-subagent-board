@@ -1,0 +1,16 @@
+{
+  "name": "opencode-subagent-board",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Animated board of running subagents in the OpenCode TUI sidebar",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./tui": "./tui.js"
+  },
+  "files": ["index.js", "tui.js", "logic.js"],
+  "peerDependencies": {
+    "@opentui/core": ">=0.5.17"
+  },
+  "license": "MIT"
+}
