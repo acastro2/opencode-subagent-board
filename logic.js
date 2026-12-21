@@ -1,6 +1,30 @@
 // Pure logic for the subagent sidebar board. No rendering, no imports.
 
-const FAMILIES = ["haiku", "neon", "helium", "hydrogen", "sonnet", "opus", "fable", "deepseek", "gpt", "gemini"];
+const VENDOR_PREFIXES = new Set(["claude", "gemini"]);
+const GENERIC_SUFFIXES = new Set(["flash", "fast", "lite", "mini", "omni", "plus", "pro", "max", "ultra"]);
+const VERSION_OR_SIZE = /^(?:\d+|\d+[km]|v\d+)$/i;
+const LANE_BY_MODEL = { haiku: "trivial", helium: "cheap", hydrogen: "cheap", neon: "strong" };
+const LANE_BY_PROVIDER = { "opencode-go": "fallback" };
+const PERSONAL_PROVIDERS = new Set(["opencode-go"]);
+
+/** Short chip name derived from the model id: gemini-helium -> helium, claude-sonnet-5-5 -> sonnet. */
+export function shortName(id) {
+  const base = String(id || "").split("/").pop();
+  if (!base) return "?";
+  const words = base
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean)
+    .filter((t) => !VERSION_OR_SIZE.test(t))
+    .map((t) => t.replace(/\d+$/, ""))
+    .filter((t) => t.length > 1 && t !== "personal");
+  if (!words.length) return base.split(/[^a-z0-9]+/i)[0].toLowerCase() || "?";
+  if (VENDOR_PREFIXES.has(words[0]) && words.length > 1 && !GENERIC_SUFFIXES.has(words[1])) {
+    return words[1];
+  }
+  return words[0];
+}
+
 const EFFORT_WORDS = {
   low: "low",
   medium: "med",
@@ -17,14 +41,7 @@ const DONE_STATES = ["succeeded", "failed", "interrupted"];
 
 export function modelLabel(model) {
   const id = typeof model?.id === "string" ? model.id : "";
-  const lower = id.toLowerCase();
-  let name;
-  if (!model) {
-    name = "?";
-  } else {
-    name = FAMILIES.find((f) => lower.includes(f));
-    if (!name) name = id ? id.split("-")[0] : "?";
-  }
+  const name = model ? shortName(id) : "?";
 
   let effort = "";
   const variant = typeof model?.variant === "string" ? model.variant.toLowerCase() : "";
@@ -36,12 +53,10 @@ export function modelLabel(model) {
 
   const provider = model?.providerID;
   let lane = "other";
-  if (provider === "cursor" && name === "haiku") lane = "trivial";
-  else if (provider === "cursor" && (name === "helium" || name === "hydrogen")) lane = "cheap";
-  else if (provider === "cursor" && name === "neon") lane = "strong";
-  else if (provider === "opencode-go") lane = "fallback";
+  if (provider === "cursor" && LANE_BY_MODEL[name]) lane = LANE_BY_MODEL[name];
+  else if (LANE_BY_PROVIDER[provider]) lane = LANE_BY_PROVIDER[provider];
 
-  const personal = lower.includes("personal") || provider === "opencode-go";
+  const personal = /personal/i.test(id) || (provider ? PERSONAL_PROVIDERS.has(provider) : false);
 
   return { name, effort, lane, personal };
 }
