@@ -1,6 +1,6 @@
 // Pure logic for the subagent sidebar board. No rendering, no imports.
 
-const FAMILIES = ["haiku", "neon", "hydrogen", "sonnet", "opus", "fable", "deepseek", "gpt", "gemini"];
+const FAMILIES = ["haiku", "neon", "helium", "hydrogen", "sonnet", "opus", "fable", "deepseek", "gpt", "gemini"];
 const EFFORT_WORDS = {
   low: "low",
   medium: "med",
@@ -37,7 +37,7 @@ export function modelLabel(model) {
   const provider = model?.providerID;
   let lane = "other";
   if (provider === "cursor" && name === "haiku") lane = "trivial";
-  else if (provider === "cursor" && name === "hydrogen") lane = "cheap";
+  else if (provider === "cursor" && (name === "helium" || name === "hydrogen")) lane = "cheap";
   else if (provider === "cursor" && name === "neon") lane = "strong";
   else if (provider === "opencode-go") lane = "fallback";
 

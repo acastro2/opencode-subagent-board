@@ -1,6 +1,6 @@
 {
   "name": "opencode-subagent-board",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "description": "Animated board of running subagents in the OpenCode TUI sidebar",
   "main": "./index.js",
