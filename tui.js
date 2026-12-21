@@ -219,8 +219,9 @@ export default {
     }
 
     function chipOf(row) {
-      const { name, effort } = row.model
-      return effort ? `${name}·${effort}` : `${name}`
+      const { name, effort, personal } = row.model
+      const base = personal ? `${name}·personal` : name
+      return effort ? `${base}·${effort}` : base
     }
 
     function elapsedColor(row) {

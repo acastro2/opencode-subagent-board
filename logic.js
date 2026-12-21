@@ -41,7 +41,9 @@ export function modelLabel(model) {
   else if (provider === "cursor" && name === "neon") lane = "strong";
   else if (provider === "opencode-go") lane = "fallback";
 
-  return { name, effort, lane };
+  const personal = lower.includes("personal") || provider === "opencode-go";
+
+  return { name, effort, lane, personal };
 }
 
 export function stateOf(session, status) {
